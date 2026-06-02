@@ -1,40 +1,68 @@
 {
-  "name": "todolist-app",
+  "name": "neon-taskflow",
   "version": "1.0.0",
-  "description": "A top-tier TodoList desktop application",
+  "description": "Cyberpunk-themed desktop todo app with AI command center, Kanban, Pomodoro, and natural language processing",
   "main": "dist-electron/main.js",
+  "private": true,
+  "author": "pengq",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pengq/neon-taskflow"
+  },
+  "keywords": ["todo", "electron", "react", "typescript", "ai", "pomodoro", "kanban", "cyberpunk", "desktop-app"],
+  "homepage": "https://github.com/pengq/neon-taskflow#readme",
+  "bugs": {
+    "url": "https://github.com/pengq/neon-taskflow/issues"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
     "electron:build": "vite build && electron-builder",
-    "lint": "eslint . --ext ts,tsx"
+    "lint": "eslint src electron --ext ts,tsx",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"electron/**/*.ts\"",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
-    "sql.js": "^1.10.0",
+    "@tanstack/react-virtual": "^3.14.0",
     "date-fns": "^3.6.0",
     "lucide-react": "^0.400.0",
+    "openai": "^6.39.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "sql.js": "^1.10.0",
     "uuid": "^10.0.0",
     "zustand": "^4.5.0"
   },
   "devDependencies": {
-        "@types/react": "^18.3.3",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@types/uuid": "^10.0.0",
+    "@typescript-eslint/eslint-plugin": "^7.13.0",
+    "@typescript-eslint/parser": "^7.13.0",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.19",
     "concurrently": "^8.2.2",
     "electron": "^31.0.0",
     "electron-builder": "^24.13.3",
+    "eslint": "^8.57.0",
+    "eslint-plugin-react-hooks": "^4.6.2",
+    "eslint-plugin-react-refresh": "^0.4.7",
+    "jsdom": "^29.1.1",
     "postcss": "^8.4.38",
+    "prettier": "^3.3.2",
     "tailwindcss": "^3.4.4",
     "typescript": "^5.5.2",
     "vite": "^5.3.1",
     "vite-plugin-electron": "^0.28.7",
     "vite-plugin-electron-renderer": "^0.14.5",
+    "vitest": "^4.1.8",
     "wait-on": "^7.2.0"
   }
 }

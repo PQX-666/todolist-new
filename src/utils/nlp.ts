@@ -1,10 +1,18 @@
 import { format, addDays, startOfWeek, addWeeks, addMonths } from 'date-fns'
 
+interface RecurrenceInfo {
+  isRecurring: boolean
+  recurringType: string | null
+  recurringInterval: number
+  recurringDays: string | null
+}
+
 interface ParsedTask {
   title: string
   dueDate: string | null
   priority: number
   projectName: string | null
+  recurrence?: RecurrenceInfo
 }
 
 const priorityMap: Record<string, number> = {
@@ -31,11 +39,69 @@ const weekDays: Record<string, number> = {
   '周日': 0, '星期天': 0, '周天': 0,
 }
 
+// Recurrence keywords
+const recurrencePatterns: { pattern: string; type: string; getInterval?: (input: string) => number; getDays?: (input: string) => string | null }[] = [
+  { pattern: '每个工作日', type: 'weekdays' },
+  { pattern: '工作日', type: 'weekdays' },
+  { pattern: '每天(?!隔)', type: 'daily' },
+  { pattern: '每日', type: 'daily' },
+  { pattern: '每周', type: 'weekly' },
+  { pattern: '每月', type: 'monthly' },
+  { pattern: '每个工作日', type: 'weekdays' },
+]
+
+function parseRecurrence(input: string): { recurrence: RecurrenceInfo | null; remaining: string } {
+  let remaining = input
+
+  // Check "每隔N天" pattern
+  const everyNDay = remaining.match(/每隔(\d+)天/)
+  if (everyNDay) {
+    remaining = remaining.replace(everyNDay[0], '').trim()
+    return {
+      recurrence: { isRecurring: true, recurringType: 'daily', recurringInterval: parseInt(everyNDay[1]), recurringDays: null },
+      remaining,
+    }
+  }
+
+  // Check "每周X,Y,Z" pattern
+  const weeklyDays = remaining.match(/每周([一二三四五六日天]+(?:\s*[、,，]\s*[一二三四五六日天]+)*)/)
+  if (weeklyDays) {
+    const dayNames = weeklyDays[1].split(/[、,，\s]+/).filter(Boolean)
+    const dayMap: Record<string, string> = { '一': '1', '二': '2', '三': '3', '四': '4', '五': '5', '六': '6', '日': '0', '天': '0' }
+    const days = dayNames.map(d => dayMap[d] || d).join(',')
+    remaining = remaining.replace(weeklyDays[0], '').trim()
+    return {
+      recurrence: { isRecurring: true, recurringType: 'weekly', recurringInterval: 1, recurringDays: days },
+      remaining,
+    }
+  }
+
+  // Check keyword patterns
+  for (const { pattern, type } of recurrencePatterns) {
+    const regex = new RegExp(pattern)
+    if (regex.test(remaining)) {
+      remaining = remaining.replace(regex, '').trim()
+      return {
+        recurrence: {
+          isRecurring: true,
+          recurringType: type,
+          recurringInterval: 1,
+          recurringDays: null,
+        },
+        remaining,
+      }
+    }
+  }
+
+  return { recurrence: null, remaining }
+}
+
 export function parseNaturalLanguage(input: string): ParsedTask {
   let title = input.trim()
   let dueDate: string | null = null
   let priority = 0
   let projectName: string | null = null
+  let recurrence: RecurrenceInfo | undefined
 
   // Extract project: #projectName
   const projectMatch = title.match(/#(\S+)/)
@@ -46,12 +112,20 @@ export function parseNaturalLanguage(input: string): ParsedTask {
 
   // Extract priority: !高 !中 !低
   for (const [key, val] of Object.entries(priorityMap)) {
-    const match = title.match(new RegExp(`\\${key}\\b`, 'i'))
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const match = title.match(new RegExp(escaped + '(?=\\s|$)', 'i'))
     if (match) {
       priority = val
       title = title.replace(match[0], '').trim()
       break
     }
+  }
+
+  // Extract recurrence keywords
+  const recResult = parseRecurrence(title)
+  if (recResult.recurrence) {
+    recurrence = recResult.recurrence
+    title = recResult.remaining
   }
 
   // Extract date: 今天/明天/周五 etc.
@@ -60,6 +134,22 @@ export function parseNaturalLanguage(input: string): ParsedTask {
       dueDate = fn()
       title = title.replace(key, '').trim()
       break
+    }
+  }
+
+  // Extract "下周X": 下周一, 下周三 etc. (next week's weekday)
+  if (!dueDate) {
+    for (const [name, targetDay] of Object.entries(weekDays)) {
+      if (title.includes(`下${name}`)) {
+        const today = new Date()
+        const currentDay = today.getDay()
+        let diff = targetDay - currentDay
+        if (diff <= 0) diff += 7
+        diff += 7 // next week
+        dueDate = format(addDays(today, diff), 'yyyy-MM-dd')
+        title = title.replace(`下${name}`, '').trim()
+        break
+      }
     }
   }
 
@@ -100,5 +190,5 @@ export function parseNaturalLanguage(input: string): ParsedTask {
   // Clean up
   title = title.replace(/\s+/g, ' ').trim()
 
-  return { title, dueDate, priority, projectName }
+  return { title, dueDate, priority, projectName, ...(recurrence && { recurrence }) }
 }

@@ -3,11 +3,12 @@ import { AlertCircle } from 'lucide-react'
 interface Props {
   title: string
   message: string
+  confirmLabel?: string
   onConfirm: () => void
   onCancel: () => void
 }
 
-export function ConfirmDialog({ title, message, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ title, message, confirmLabel = '删除', onConfirm, onCancel }: Props) {
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={onCancel}>
       <div
@@ -15,7 +16,7 @@ export function ConfirmDialog({ title, message, onConfirm, onCancel }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-[var(--danger)]/10 flex items-center justify-center">
             <AlertCircle size={20} className="text-[var(--danger)]" />
           </div>
           <div>
@@ -34,7 +35,7 @@ export function ConfirmDialog({ title, message, onConfirm, onCancel }: Props) {
             onClick={onConfirm}
             className="px-3 py-1.5 text-xs rounded-md bg-[var(--danger)] text-white hover:opacity-90 transition-colors"
           >
-            删除
+            {confirmLabel}
           </button>
         </div>
       </div>

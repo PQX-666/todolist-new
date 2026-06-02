@@ -1,16 +1,33 @@
 import { Tray, Menu, app, BrowserWindow, nativeImage } from 'electron'
-import path from 'path'
 
 let tray: Tray | null = null
 
-export function createTray(mainWindow: BrowserWindow): void {
-  const iconPath = path.join(app.getAppPath(), 'build', 'tray-icon.png')
-
-  try {
-    tray = new Tray(iconPath)
-  } catch {
-    tray = new Tray(nativeImage.createEmpty())
+function createTrayIcon(): Electron.NativeImage {
+  // Generate a 16x16 neon-cyan dot icon programmatically (no external file needed)
+  const size = 16
+  const canvas = Buffer.alloc(size * size * 4)
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = x - size / 2 + 0.5
+      const dy = y - size / 2 + 0.5
+      const dist = Math.sqrt(dx * dx + dy * dy)
+      const i = (y * size + x) * 4
+      if (dist < 6) {
+        canvas[i] = 0     // R
+        canvas[i + 1] = 240 // G
+        canvas[i + 2] = 255 // B
+        canvas[i + 3] = dist < 4 ? 255 : Math.max(0, Math.round((6 - dist) / 2 * 255))
+      } else {
+        canvas[i + 3] = 0 // transparent
+      }
+    }
   }
+  return nativeImage.createFromBuffer(canvas, { width: size, height: size })
+}
+
+export function createTray(mainWindow: BrowserWindow): void {
+  const icon = createTrayIcon()
+  tray = new Tray(icon)
 
   const contextMenu = Menu.buildFromTemplate([
     {

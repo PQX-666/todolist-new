@@ -1,5 +1,3 @@
-import { Flag } from 'lucide-react'
-
 interface Props {
   value: number
   onChange: (priority: number) => void

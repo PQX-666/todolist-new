@@ -1,0 +1,22 @@
+.high-contrast :root {
+  --bg-primary: #000000;
+  --bg-secondary: #0a0a0a;
+  --bg-tertiary: #111111;
+  --text-primary: #ffffff;
+  --text-secondary: #e0e0e0;
+  --text-muted: #b0b0b0;
+  --border: #444444;
+  --glass-bg: rgba(0, 0, 0, 0.95);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --hover: rgba(255, 255, 255, 0.1);
+  --accent-cyan: #00ffff;
+  --accent-magenta: #ff55ff;
+  --accent-green: #33ff77;
+  --accent-amber: #ffbb33;
+  --accent-red: #ff4444;
+  --glow-cyan: rgba(0, 255, 255, 0.8);
+  --glow-magenta: rgba(255, 85, 255, 0.8);
+  --shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.8);
+  --shadow-md: 0 2px 12px rgba(0, 0, 0, 0.7);
+  --font-weight-normal: 500;
+}

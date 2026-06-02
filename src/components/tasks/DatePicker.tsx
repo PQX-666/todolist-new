@@ -6,16 +6,17 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 interface Props {
   value: string | null
   onChange: (date: string | null) => void
+  placeholder?: string
 }
 
-const quickDates = [
+export function DatePicker({ value, onChange, placeholder = '设置截止日期' }: Props) {
+  const quickDates = [
   { label: '今天', date: new Date() },
   { label: '明天', date: addDays(new Date(), 1) },
   { label: '本周末', date: addDays(startOfWeek(new Date(), { weekStartsOn: 1 }), 6) },
   { label: '下周', date: addWeeks(startOfWeek(new Date(), { weekStartsOn: 1 }), 1) },
 ]
 
-export function DatePicker({ value, onChange }: Props) {
   const [open, setOpen] = useState(false)
   const [currentMonth, setCurrentMonth] = useState(new Date())
   const ref = useRef<HTMLDivElement>(null)
@@ -28,7 +29,7 @@ export function DatePicker({ value, onChange }: Props) {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  const displayText = value ? format(new Date(value), 'M月d日 EEEE', { locale: zhCN }) : '设置截止日期'
+  const displayText = value ? format(new Date(value), 'M月d日 EEEE', { locale: zhCN }) : placeholder
 
   // Generate calendar days
   const start = startOfWeek(currentMonth, { weekStartsOn: 1 })

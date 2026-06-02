@@ -3,7 +3,10 @@ dist/
 dist-electron/
 release/
 *.db
+*.db-journal
 .env
 .DS_Store
 Thumbs.db
 *.log
+.claude/
+*.local.json

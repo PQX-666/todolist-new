@@ -1,6 +1,6 @@
 import { app, BrowserWindow, shell } from 'electron'
 import path from 'path'
-import { initDatabase } from './database'
+import { initDatabase, flushSave } from './database'
 import { registerIpcHandlers } from './ipc-handlers'
 import { createTray, destroyTray } from './tray'
 import { registerShortcuts, unregisterShortcuts } from './shortcuts'
@@ -14,7 +14,7 @@ function createWindow(): void {
     minWidth: 900,
     minHeight: 600,
     title: 'TodoList',
-    backgroundColor: '#ffffff',
+    backgroundColor: '#08080f',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -27,16 +27,16 @@ function createWindow(): void {
     mainWindow?.show()
   })
 
-  // Load the app - VITE_DEV_SERVER_URL is injected by vite-plugin-electron at build time
-  const devServerUrl = process.env.VITE_DEV_SERVER_URL
-  if (devServerUrl) {
-    mainWindow.loadURL(devServerUrl)
+  // 🖥️ 窗口标题（Windows 任务栏会用到）
+  mainWindow.setTitle('TodoList')
+
+  // VITE_DEV_SERVER_URL 由 vite-plugin-electron 在开发时注入
+  if (process.env.VITE_DEV_SERVER_URL) {
+    mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL)
     mainWindow.webContents.openDevTools()
   } else {
-    // Try dev server fallback, then dist files
-    mainWindow.loadURL('http://localhost:5173').catch(() => {
-      mainWindow?.loadFile(path.join(__dirname, '../dist/index.html'))
-    })
+    // 生产模式：直接加载 dist 文件，不尝试 localhost
+    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'))
   }
 
   // Open external links in browser
@@ -54,11 +54,17 @@ function createWindow(): void {
   })
 }
 
+// 让 Windows 任务栏正确识别应用，而不是显示为 Electron
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.todolist.app')
+}
+
 app.whenReady().then(async () => {
   await initDatabase()
   registerIpcHandlers()
   createWindow()
   createTray(mainWindow!)
+  registerShortcuts(mainWindow!)
 
   if (process.platform === 'darwin') {
     app.on('activate', () => {
@@ -73,6 +79,7 @@ app.isQuitting = false
 app.on('before-quit', () => {
   // @ts-ignore
   app.isQuitting = true
+  flushSave()
   unregisterShortcuts()
   destroyTray()
 })

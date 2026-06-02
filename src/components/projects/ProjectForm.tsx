@@ -5,13 +5,16 @@ const colors = ['#6366f1', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#eab308'
 
 interface Props {
   onDone: () => void
+  parentId?: string | null
 }
 
-export function ProjectForm({ onDone }: Props) {
+export function ProjectForm({ onDone, parentId }: Props) {
   const [name, setName] = useState('')
   const [color, setColor] = useState(colors[0])
+  const [selectedParent, setSelectedParent] = useState<string | null>(parentId || null)
   const inputRef = useRef<HTMLInputElement>(null)
   const createProject = useProjectStore((s) => s.createProject)
+  const projects = useProjectStore((s) => s.projects)
 
   useEffect(() => {
     inputRef.current?.focus()
@@ -19,9 +22,11 @@ export function ProjectForm({ onDone }: Props) {
 
   const handleSubmit = async () => {
     if (!name.trim()) return
-    await createProject(name.trim(), color)
+    await createProject(name.trim(), color, selectedParent)
     onDone()
   }
+
+  const folders = projects.filter(p => !p.is_inbox && !p.parent_id)
 
   return (
     <div className="mt-1 px-2 py-2 rounded-md bg-[var(--bg-secondary)]">
@@ -38,6 +43,18 @@ export function ProjectForm({ onDone }: Props) {
         placeholder="项目名称"
         className="w-full text-xs px-2 py-1 rounded border border-[var(--border)] mb-2 bg-[var(--bg-primary)] text-[var(--text-primary)]"
       />
+      {folders.length > 0 && (
+        <select
+          value={selectedParent || ''}
+          onChange={(e) => setSelectedParent(e.target.value || null)}
+          className="w-full text-xs px-2 py-1 rounded border border-[var(--border)] mb-2 bg-[var(--bg-primary)] text-[var(--text-primary)]"
+        >
+          <option value="">无父文件夹</option>
+          {folders.map(p => (
+            <option key={p.id} value={p.id}>{p.name}</option>
+          ))}
+        </select>
+      )}
       <div className="flex gap-1 flex-wrap">
         {colors.map((c) => (
           <button
